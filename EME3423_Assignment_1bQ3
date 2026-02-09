@@ -1,0 +1,46 @@
+import cv2
+import numpy as np
+
+def main():
+    # Open webcam (0 = default camera)
+    cap = cv2.VideoCapture(0)
+
+    if not cap.isOpened():
+        print("Error: Could not open webcam.")
+        return
+
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            print("Error: Failed to capture frame.")
+            break
+
+        # Flip orientations
+        flip_horizontal = cv2.flip(frame, 1)   # Horizontal flip
+        flip_vertical = cv2.flip(frame, 0)     # Vertical flip
+        flip_both = cv2.flip(frame, -1)        # Both flips
+
+        # Resize frames for display consistency
+        h, w = frame.shape[:2]
+        frame_resized = cv2.resize(frame, (w//2, h//2))
+        flip_horizontal = cv2.resize(flip_horizontal, (w//2, h//2))
+        flip_vertical = cv2.resize(flip_vertical, (w//2, h//2))
+        flip_both = cv2.resize(flip_both, (w//2, h//2))
+
+        # Arrange in a 2x2 grid
+        top_row = np.hstack((frame_resized, flip_horizontal))
+        bottom_row = np.hstack((flip_vertical, flip_both))
+        combined = np.vstack((top_row, bottom_row))
+
+        # Show combined window
+        cv2.imshow("Webcam Flips", combined)
+
+        # Press 'q' to quit
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+
+if __name__ == "__main__":
+    main()
